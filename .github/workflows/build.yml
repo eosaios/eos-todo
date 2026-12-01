@@ -45,8 +45,23 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.EOS_TODOLIST_DEPLOY_KEY }}
 
-      - name: Clone private source（main）
-        run: git clone --depth 1 --branch main git@github.com:eosaios/eos-todolist.git app
+      - name: Clone the pinned private source
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            case "$INPUT_REF" in
+              [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;;
+              *) echo "workflow_dispatch ref must be a full 40-character commit SHA"; exit 1 ;;
+            esac
+            REF="$INPUT_REF"
+          else
+            REF=main
+          fi
+          git clone --depth 1 git@github.com:eosaios/eos-todolist.git app
+          git -C app fetch --depth 1 origin "$REF"
+          git -C app checkout --detach "$REF"
 
       - name: Set up Go
         uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
