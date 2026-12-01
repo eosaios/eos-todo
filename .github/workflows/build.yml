@@ -10,7 +10,6 @@ on:
   push:
     branches: ['main']
     tags: ['v*']
-  pull_request:
   workflow_dispatch:
     inputs:
       ref:
@@ -23,7 +22,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-${{ github.ref }}
@@ -42,21 +41,36 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Set up SSH for private source checkout
-        uses: webfactory/ssh-agent@v0.9.1
+        uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1
         with:
           ssh-private-key: ${{ secrets.EOS_TODOLIST_DEPLOY_KEY }}
 
-      - name: Clone private source（main）
-        run: git clone --depth 1 --branch main git@github.com:eosaios/eos-todolist.git app
+      - name: Clone the pinned private source
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            case "$INPUT_REF" in
+              [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;;
+              *) echo "workflow_dispatch ref must be a full 40-character commit SHA"; exit 1 ;;
+            esac
+            REF="$INPUT_REF"
+          else
+            REF=main
+          fi
+          git clone --depth 1 git@github.com:eosaios/eos-todolist.git app
+          git -C app fetch --depth 1 origin "$REF"
+          git -C app checkout --detach "$REF"
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: '1.25'
           cache-dependency-path: app/go.sum
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
 
@@ -119,34 +133,42 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Set up SSH for private source checkout
-        uses: webfactory/ssh-agent@v0.9.1
+        uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1
         with:
           ssh-private-key: ${{ secrets.EOS_TODOLIST_DEPLOY_KEY }}
 
       - name: Determine source ref
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "REF=${{ inputs.ref }}" >> "$GITHUB_ENV"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            case "$INPUT_REF" in
+              [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;;
+              *) echo "workflow_dispatch ref must be a full 40-character commit SHA"; exit 1 ;;
+            esac
+            echo "REF=$INPUT_REF" >> "$GITHUB_ENV"
           else
-            echo "REF=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+            echo "REF=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
           fi
 
       - name: Clone private source
-        run: git clone --depth 1 --branch "$env:REF" git@github.com:eosaios/eos-todolist.git app
-        if: runner.os == 'Windows'
-      - name: Clone private source
-        run: git clone --depth 1 --branch "$REF" git@github.com:eosaios/eos-todolist.git app
-        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          git clone --depth 1 git@github.com:eosaios/eos-todolist.git app
+          git -C app fetch --depth 1 origin "$REF"
+          git -C app checkout --detach "$REF"
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: '1.25'
           cache-dependency-path: app/go.sum
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
 
@@ -213,7 +235,7 @@ jobs:
           wails3 task linux:generate:deb
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: eos-todo-${{ matrix.platform }}-${{ env.REF }}
           path: |
@@ -231,17 +253,24 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: webfactory/ssh-agent@v0.9.1
+      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1
         with:
           ssh-private-key: ${{ secrets.EOS_TODOLIST_DEPLOY_KEY }}
       - name: Check out the requested private source
         env:
           SOURCE_REF: ${{ inputs.ref }}
-        run: git clone --depth 1 --branch "$SOURCE_REF" git@github.com:eosaios/eos-todolist.git app
-      - uses: actions/setup-python@v5
+        run: |
+          case "$SOURCE_REF" in
+            [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;;
+            *) echo "workflow_dispatch ref must be a full 40-character commit SHA"; exit 1 ;;
+          esac
+          git clone --depth 1 git@github.com:eosaios/eos-todolist.git app
+          git -C app fetch --depth 1 origin "$SOURCE_REF"
+          git -C app checkout --detach "$SOURCE_REF"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: '1.26'
           cache-dependency-path: app/go.sum
@@ -270,7 +299,7 @@ jobs:
           python3 -m pip install -r build/requirements-icons.txt
           python3 -m unittest discover -s build -p 'test_*.py' -v
           go test -tags production ./build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: todo-native-icon-${{ github.run_id }}
           path: ${{ runner.temp }}/todo-native-icon/
@@ -282,8 +311,10 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: dist
           pattern: eos-todo-*
