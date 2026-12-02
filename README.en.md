@@ -23,7 +23,7 @@ A local-first desktop todo app: todos, screenshots, a focus timer, and folder br
 - Data lives in your user directory (e.g. `~/Library/Application Support/eos-todolist/` on macOS); upgrades keep your todos
 - Integrity: verify the installer against the `SHA256SUMS.txt` file attached to its release.
 
-The free local core is ready to use; optional Pro features and pricing are on the [official site](https://eosaios.com/).
+The free local core is ready to use; see the [EOS Todo product page](https://eosaios.com/products/todo/) for current membership benefits and pricing.
 
 ## Features
 
@@ -33,8 +33,8 @@ The free local core is ready to use; optional Pro features and pricing are on th
 - **Folder explorer** — browse local directories in-app
 - **Personalization** — light/dark theme, English & Chinese UI, customizable shortcuts
 - **Local core** — todos and local tools need no account; data stays on your device by default
-- **Optional Pro AI** — bring your own key (BYOK) or use managed credits; an EOS account is required for managed AI
-- **Optional encrypted cloud sync** — Todo Pro lets you enable cloud sync. Synced task content and attachments are encrypted before upload. EOS manages the account sync key. Tasks marked local-only stay on that device.
+- **AI assistant** — sign in to an EOS account with eligible AI access. EOS Membership includes Todo AI from Plus. Your provider bills you directly when you use a supported API key; EOS-hosted AI uses shared EOS credits.
+- **Optional encrypted cloud sync** — Enable cloud sync if your EOS account has cloud-sync access. Synced task content and attachments are encrypted before upload. EOS manages the account sync key. Tasks marked local-only stay on that device.
 
 ## Feedback guide
 
