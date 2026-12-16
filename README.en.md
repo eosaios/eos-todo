@@ -34,7 +34,7 @@ The free local core is ready to use; see the [EOS Todo product page](https://eos
 - **Personalization** — light/dark theme, English & Chinese UI, customizable shortcuts
 - **Local core** — todos and local tools need no account; data stays on your device by default
 - **AI assistant** — sign in to an EOS account with eligible AI access. EOS Membership includes Todo AI from Plus. Your provider bills you directly when you use a supported API key; EOS-hosted AI uses shared EOS credits.
-- **Optional encrypted cloud sync** — Enable cloud sync if your EOS account has cloud-sync access. Synced task content and attachments are encrypted before upload. EOS manages the account sync key. Tasks marked local-only stay on that device.
+- **Optional encrypted cloud sync** — Enable cloud sync if your EOS account has cloud-sync access. Synced task content and attachments are encrypted before upload. Tasks marked local-only stay on that device.
 
 ## Feedback guide
 
